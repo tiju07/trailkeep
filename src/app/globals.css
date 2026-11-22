@@ -1,0 +1,11 @@
+@import "../design-system/styles/index.css";
+
+/* Local fix, logged in docs/DESIGN_SYSTEM_REQUESTS.md: the light-theme status colours measured 4.2 to 4.5:1 for 11 to 12 px
+ * text on their own soft backgrounds (badges, status pills). These darker values keep the same hues and pass WCAG AA.
+ * Same specificity as the light tokens and declared later, so the dark-theme rules still win in dark mode. */
+:root {
+  --success: #08704c;
+  --warning: #8f4c08;
+  --info: #1a5fbd;
+  --danger: #b02222;
+}

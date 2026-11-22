@@ -1,0 +1,8 @@
+out
+.next
+node_modules
+pnpm-lock.yaml
+src/design-system
+test-results
+playwright-report
+artifacts

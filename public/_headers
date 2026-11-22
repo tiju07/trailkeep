@@ -1,0 +1,12 @@
+# Cloudflare Pages headers. The Content-Security-Policy for each HTML page is appended by scripts/csp.mjs
+# at build time (out/_headers), because each page has its own inline Next.js scripts and the CSP lists their hashes.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), magnetometer=(), gyroscope=(), accelerometer=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cache-Control: public, max-age=0, must-revalidate
+
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

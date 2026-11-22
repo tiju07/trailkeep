@@ -1,0 +1,188 @@
+import type { Flag, FlagStatus, PatternId, RuleId, SystemId } from "./types";
+
+/* About 40 flags for Northgate Labs Unit 3. Four carry a full cross-system evidence timeline
+ * (FLG-0412, FLG-0407, FLG-0405, FLG-0398); the rest are summarised. All synthetic. */
+
+const full: Flag[] = [
+  {
+    id: "FLG-0412",
+    title: "Trial injections and repeated re-integration before a passing assay",
+    pattern: "reintegration",
+    systems: ["cds-n", "inst-07", "lims"],
+    user: "u-03",
+    account: "rdesai",
+    sample: "Batch 24-0917, assay",
+    detectedAt: "2026-10-22T02:14:00Z",
+    status: "open",
+    rulesFired: ["R-TRIAL", "R-REINT", "R-DEL", "R-AFTER", "R-CLOCK"],
+    modelScore: 0.91,
+    summary: "Sample vial injected twice in a non-reportable sequence, then the official injection was re-integrated four times until it passed. One injection was deleted.",
+    explanation:
+      "Vial 12 was injected twice in an equilibration sequence 40 minutes before the official run. The official result started at 97.6%, below the 98.0% limit, and passed at 98.3% after four re-integrations. A later injection was deleted with the reason \"vial error\", but the instrument log shows it completed normally.",
+    ruleEvidence: {
+      "R-TRIAL": "Vial 12 (NGL-24-0917-A) injected in SEQ-8811, type Equilibration, before SEQ-8812.",
+      "R-REINT": "Four re-integrations of SEQ-8812/INJ02. The last moved the assay from 97.9% to 98.3%, across the 98.0% limit.",
+      "R-DEL": "SEQ-8812/INJ03 deleted for \"vial error\". HPLC-07 recorded STATUS=OK for the same injection.",
+      "R-AFTER": "Re-integrations at 22:15 to 22:41 UTC. Shift B ends at 22:00.",
+      "R-CLOCK": "HPLC-07 runs 180 s behind. Events aligned from 5 paired injections.",
+    },
+    eventIds: [
+      "ev-412-01", "ev-412-02", "ev-412-03", "ev-412-04", "ev-412-05", "ev-412-06", "ev-412-07", "ev-412-08",
+      "ev-412-09", "ev-412-10", "ev-412-11", "ev-412-12", "ev-412-13", "ev-412-14", "ev-412-15", "ev-412-16",
+      "ev-412-17", "ev-412-18", "ev-412-19", "ev-412-20", "ev-412-21", "ev-412-22", "ev-412-23", "ev-412-24",
+    ],
+    similarCaseIds: ["CASE-024", "CASE-019"],
+    regulationIds: ["fda-di-testing", "cfr211-194a", "pics-9-7-reproc", "a11-9"],
+    caseId: "CASE-031",
+  },
+  {
+    id: "FLG-0407",
+    title: "Shared account approved a second-person review",
+    pattern: "shared-login",
+    systems: ["cds-s", "lims"],
+    user: null,
+    account: "lab3-shared",
+    sample: "RUN-5519, dissolution",
+    detectedAt: "2026-10-20T12:00:00Z",
+    status: "escalated",
+    rulesFired: ["R-SHARED", "R-REPROC"],
+    modelScore: 0.78,
+    summary: "The generic account lab3-shared was open on two workstations at once and approved a second-person review, then reprocessed a run with no reason.",
+    explanation:
+      "The account lab3-shared opened sessions on WS-QC3-02 and WS-QC3-05 within 90 seconds, then approved the second-person review of RUN-5519. The approval cannot be tied to one person. A minute later RUN-5520 was reprocessed with a new method version and no reason.",
+    ruleEvidence: {
+      "R-SHARED": "Approval by lab3-shared, a generic account, on RUN-5519.",
+      "R-REPROC": "RUN-5520 reprocessed with method v4.2. Reason field empty.",
+    },
+    eventIds: ["ev-407-01", "ev-407-02", "ev-407-03", "ev-407-04", "ev-407-05", "ev-407-06"],
+    similarCaseIds: ["CASE-029"],
+    regulationIds: ["pics-9-5-shared", "cfr11-100a", "fda-di-shared"],
+    caseId: "CASE-029",
+  },
+  {
+    id: "FLG-0405",
+    title: "LIMS assay value differs from the chromatography result",
+    pattern: "result-mismatch",
+    systems: ["cds-s", "lims"],
+    user: "u-02",
+    account: "dokafor",
+    sample: "Batch 24-0915, assay",
+    detectedAt: "2026-10-21T14:00:00Z",
+    status: "open",
+    rulesFired: ["R-MISMATCH"],
+    modelScore: 0.64,
+    summary: "CDS South reported 98.6% for RUN-5530. LIMS holds 99.1% for the same batch, entered by hand and approved.",
+    explanation:
+      "The reported assay in CDS South is 98.6%. Twenty minutes later 99.1% was typed into LIMS for batch 24-0915 and approved that afternoon. No transfer record or correction reason links the two values.",
+    ruleEvidence: { "R-MISMATCH": "CDS South 98.6% vs LIMS 99.1% for batch 24-0915. Difference 0.5 percentage points." },
+    eventIds: ["ev-405-01", "ev-405-02", "ev-405-03", "ev-405-04", "ev-405-05"],
+    similarCaseIds: ["CASE-022"],
+    regulationIds: ["a11-5", "a11-4-8", "cfr211-194a"],
+  },
+  {
+    id: "FLG-0398",
+    title: "Instrument log silent for 47 minutes, then clock set by hand",
+    pattern: "timestamp-gap",
+    systems: ["inst-07", "cds-n"],
+    user: "u-05",
+    account: "trivera",
+    sample: "SEQ-8790, stability",
+    detectedAt: "2026-10-19T06:30:00Z",
+    status: "in-review",
+    rulesFired: ["R-GAP", "R-CLOCK"],
+    modelScore: 0.7,
+    summary: "HPLC-07 wrote nothing for 47 minutes while CDS North recorded two injections on it. The instrument clock was then set by hand.",
+    explanation:
+      "CDS North started INJ05 and INJ06 on HPLC-07, but the instrument log has no entries between 03:08 and 03:55. At 03:55 the instrument clock was set by hand. Results for INJ05 were integrated without an instrument record to match.",
+    ruleEvidence: {
+      "R-GAP": "No HPLC-07 entries for 47 min 28 s while 2 injections were started on it.",
+      "R-CLOCK": "Manual clock change on HPLC-07 at 03:55 UTC. Offset after change not yet known.",
+    },
+    eventIds: ["ev-398-01", "ev-398-02", "ev-398-03", "ev-398-04", "ev-398-05", "ev-398-06", "ev-398-07"],
+    similarCaseIds: ["CASE-022"],
+    regulationIds: ["pics-9-5-clock", "cfr11-10e", "a11-9"],
+    caseId: "CASE-027",
+  },
+];
+
+type Row = [n: number, pattern: PatternId, systems: SystemId[], user: string | null, account: string, sample: string, detected: string, status: FlagStatus, rules: RuleId[], model: number, title: string, summary: string];
+
+const summarised: Row[] = [
+  [411, "after-hours", ["cds-n"], "u-08", "gliu", "SEQ-8809, related substances", "2026-10-21T23:40:00Z", "open", ["R-AFTER", "R-REINT"], 0.58, "Re-integration after shift end", "Three re-integrations at 23:10 to 23:25 UTC by a Shift B analyst. Result stayed within limits."],
+  [410, "unexplained-reprocessing", ["cds-s"], "u-04", "mtan", "RUN-5534, dissolution", "2026-10-21T19:05:00Z", "open", ["R-REPROC"], 0.52, "Run reprocessed without a reason", "RUN-5534 reprocessed with method v4.2. Reason field empty."],
+  [409, "deleted-injection", ["cds-n", "inst-07"], "u-06", "hbecker", "SEQ-8806, content uniformity", "2026-10-21T08:10:00Z", "open", ["R-DEL"], 0.61, "Aborted injection with a normal instrument record", "INJ07 aborted for \"air bubble\". HPLC-07 shows normal pressure for the whole run."],
+  [408, "result-mismatch", ["cds-n", "lims"], "u-01", "pnair", "Batch 24-0913, water content", "2026-10-20T16:20:00Z", "dismissed", ["R-MISMATCH"], 0.33, "Rounding difference between CDS and LIMS", "CDS North 0.248%, LIMS 0.25%. Within the rounding rule in SOP-QC-014."],
+  [406, "after-hours", ["lims"], "u-02", "dokafor", "Batch 24-0912, release", "2026-10-20T09:00:00Z", "dismissed", ["R-AFTER"], 0.21, "LIMS entry at 05:48, before Shift A", "Result entered 12 minutes before shift start. Overtime record exists."],
+  [404, "trial-injection", ["cds-s"], "u-04", "mtan", "RUN-5527, assay", "2026-10-19T21:30:00Z", "open", ["R-TRIAL"], 0.73, "Sample injected during system suitability", "Vial 4 (sample) injected in a suitability set before RUN-5527."],
+  [403, "shared-login", ["cds-s"], null, "lab3-shared", "RUN-5515, impurities", "2026-10-19T14:10:00Z", "open", ["R-SHARED"], 0.66, "Shared account edited processing method", "lab3-shared changed integration events in method v4.1."],
+  [402, "reintegration", ["cds-n"], "u-07", "amenon", "SEQ-8795, assay", "2026-10-18T22:00:00Z", "confirmed", ["R-REINT"], 0.69, "Five re-integrations of one standard injection", "Reference standard re-integrated five times. Result within limits after the second."],
+  [401, "clock-drift", ["inst-07"], null, "HPLC-07", "HPLC-07", "2026-10-18T06:00:00Z", "dismissed", ["R-CLOCK"], 0.18, "Instrument clock 180 s behind reference", "Known drift. Events aligned with high confidence from paired injections."],
+  [400, "after-hours", ["cds-n"], "u-03", "rdesai", "SEQ-8792, assay", "2026-10-18T00:30:00Z", "open", ["R-AFTER"], 0.37, "Integration at 23:52 by a Shift B analyst", "One integration after shift end. No re-integration."],
+  [399, "unexplained-reprocessing", ["cds-n"], "u-08", "gliu", "SEQ-8791, related substances", "2026-10-17T15:40:00Z", "in-review", ["R-REPROC", "R-REINT"], 0.62, "Reprocessed twice with different methods", "SEQ-8791 processed with methods v3.8 and v3.9. Only v3.9 reported."],
+  [397, "deleted-injection", ["cds-s"], "u-02", "dokafor", "RUN-5508, assay", "2026-10-17T10:15:00Z", "confirmed", ["R-DEL"], 0.71, "Injection deleted from the result set", "INJ05 removed with reason \"duplicate\". No duplicate found in the sequence."],
+  [396, "timestamp-gap", ["cds-s"], null, "CDS South", "Server log", "2026-10-16T04:00:00Z", "dismissed", ["R-GAP"], 0.27, "CDS South silent during maintenance window", "No entries 01:00 to 03:00 UTC. Matches change record CR-2291."],
+  [395, "result-mismatch", ["cds-s", "lims"], "u-01", "pnair", "Batch 24-0907, assay", "2026-10-16T11:30:00Z", "open", ["R-MISMATCH"], 0.59, "LIMS value copied from the wrong run", "LIMS holds 99.4%, which matches RUN-5501, not RUN-5503."],
+  [394, "trial-injection", ["cds-n", "inst-07"], "u-05", "trivera", "SEQ-8780, stability", "2026-10-15T05:20:00Z", "in-review", ["R-TRIAL", "R-AFTER"], 0.76, "Stability sample injected in a blank sequence", "Vial 3 injected in a blank sequence at 03:40 UTC, 25 minutes before the official run."],
+  [393, "shared-login", ["cds-n"], null, "hplc-svc", "SEQ-8779", "2026-10-15T09:00:00Z", "open", ["R-SHARED"], 0.55, "Service account used to start a sequence", "hplc-svc started SEQ-8779. Service accounts are for interfaces only."],
+  [392, "reintegration", ["cds-s"], "u-06", "hbecker", "RUN-5497, impurities", "2026-10-14T20:10:00Z", "open", ["R-REINT"], 0.64, "Impurity peak re-integrated three times", "Impurity C went from 0.16% to 0.14%, under the 0.15% limit."],
+  [391, "after-hours", ["cds-s"], "u-07", "amenon", "RUN-5495", "2026-10-14T19:30:00Z", "dismissed", ["R-AFTER"], 0.16, "Edit 30 minutes after shift end", "Approved overtime. Edit was a comment, not a data change."],
+  [390, "unexplained-reprocessing", ["cds-s"], "u-04", "mtan", "RUN-5490", "2026-10-13T13:00:00Z", "open", ["R-REPROC"], 0.48, "Reprocessing with a draft method", "Method v4.2-draft used. The draft is not approved."],
+  [389, "deleted-injection", ["cds-n"], "u-03", "rdesai", "SEQ-8770, assay", "2026-10-13T08:40:00Z", "open", ["R-DEL"], 0.57, "Aborted injection, reason \"pressure\"", "Abort at 4 min. Instrument pressure normal throughout."],
+  [388, "clock-drift", ["cds-s"], null, "CDS South", "Server clock", "2026-10-12T06:00:00Z", "confirmed", ["R-CLOCK"], 0.44, "CDS South clock 42 s ahead after patching", "NTP disabled by a patch. Resynced 12 Oct 07:10 UTC."],
+  [387, "result-mismatch", ["cds-n", "lims"], "u-02", "dokafor", "Batch 24-0901, pH", "2026-10-11T15:00:00Z", "open", ["R-MISMATCH"], 0.42, "pH value differs by 0.1", "CDS North 6.8, LIMS 6.9. No correction reason."],
+  [386, "trial-injection", ["cds-s"], "u-01", "pnair", "RUN-5482, assay", "2026-10-10T17:20:00Z", "open", ["R-TRIAL"], 0.68, "Sample in a column conditioning run", "Vial 6 (sample) injected during column conditioning."],
+  [385, "reintegration", ["cds-n"], "u-08", "gliu", "SEQ-8761, related substances", "2026-10-10T12:30:00Z", "confirmed", ["R-REINT", "R-AFTER"], 0.74, "Re-integration moved a result into specification", "Total impurities 0.52% to 0.49% after the fourth re-integration. Limit 0.50%."],
+  [384, "timestamp-gap", ["inst-07"], null, "HPLC-07", "HPLC-07", "2026-10-09T04:00:00Z", "open", ["R-GAP"], 0.51, "Instrument log gap of 22 minutes", "No HPLC-07 entries 02:10 to 02:32 UTC. No CDS activity in the gap."],
+  [383, "after-hours", ["cds-n"], "u-05", "trivera", "SEQ-8755", "2026-10-09T14:40:00Z", "open", ["R-AFTER"], 0.24, "Shift C analyst edit at 14:20", "Edit during Shift A. No overtime record yet."],
+  [382, "shared-login", ["lims"], null, "lims-qc", "Batch 24-0895", "2026-10-08T10:00:00Z", "confirmed", ["R-SHARED"], 0.63, "Generic LIMS account entered a result", "lims-qc entered the result for batch 24-0895."],
+  [381, "unexplained-reprocessing", ["cds-n"], "u-07", "amenon", "SEQ-8748", "2026-10-08T09:10:00Z", "open", ["R-REPROC"], 0.45, "Reprocessing after approval", "SEQ-8748 reprocessed 2 hours after second-person approval."],
+  [380, "deleted-injection", ["cds-s", "inst-07"], "u-04", "mtan", "RUN-5470", "2026-10-07T18:00:00Z", "dismissed", ["R-DEL"], 0.29, "Deleted injection with a documented vial crack", "Deviation DEV-1182 documents the cracked vial."],
+  [379, "reintegration", ["cds-s"], "u-02", "dokafor", "RUN-5466, assay", "2026-10-07T11:20:00Z", "open", ["R-REINT"], 0.56, "Repeated baseline changes on one sample", "Three baseline changes on INJ03. Result moved 0.3 percentage points."],
+  [378, "result-mismatch", ["cds-s", "lims"], "u-06", "hbecker", "Batch 24-0889, assay", "2026-10-06T16:30:00Z", "dismissed", ["R-MISMATCH"], 0.26, "Value updated after a documented recalculation", "Correction CR-LIMS-341 links the two values."],
+  [377, "trial-injection", ["cds-n"], "u-08", "gliu", "SEQ-8739", "2026-10-05T07:50:00Z", "open", ["R-TRIAL"], 0.6, "Sample vial in a non-reportable sequence", "Vial 9 injected in SEQ-8738, type Test, before SEQ-8739."],
+  [376, "after-hours", ["lims"], "u-03", "rdesai", "Batch 24-0884", "2026-10-04T23:10:00Z", "open", ["R-AFTER"], 0.31, "LIMS submission at 22:50", "Submitted 50 minutes after shift end."],
+  [375, "timestamp-gap", ["lims"], null, "LIMS", "Nightly export", "2026-10-03T03:00:00Z", "open", ["R-GAP"], 0.38, "Nightly export missing 3 hours", "Export file covers 00:00 to 21:00 only. Load job retried."],
+  [374, "shared-login", ["cds-n"], null, "lab3-shared", "SEQ-8730", "2026-10-02T13:00:00Z", "open", ["R-SHARED"], 0.57, "Shared account integrated a result", "lab3-shared integrated SEQ-8730/INJ02."],
+  [373, "reintegration", ["cds-n"], "u-01", "pnair", "SEQ-8728, assay", "2026-10-01T15:30:00Z", "open", ["R-REINT"], 0.5, "Three re-integrations, result unchanged", "Baseline adjusted three times. Final result equals the first."],
+];
+
+const regsFor: Record<PatternId, string[]> = {
+  reintegration: ["pics-9-7-reproc", "a11-9"],
+  "deleted-injection": ["cfr211-194a", "cfr11-10e"],
+  "trial-injection": ["fda-di-testing", "cfr211-194a"],
+  "unexplained-reprocessing": ["a11-9", "pics-9-7-reproc"],
+  "shared-login": ["pics-9-5-shared", "cfr11-100a"],
+  "after-hours": ["cfr11-10e"],
+  "timestamp-gap": ["cfr11-10e", "pics-9-5-clock"],
+  "clock-drift": ["pics-9-5-clock"],
+  "result-mismatch": ["a11-5", "a11-4-8"],
+};
+
+const similarFor: Partial<Record<PatternId, string[]>> = {
+  reintegration: ["CASE-024"],
+  "trial-injection": ["CASE-019"],
+  "shared-login": ["CASE-029"],
+  "clock-drift": ["CASE-022"],
+};
+
+export const flags: Flag[] = [
+  ...full,
+  ...summarised.map(([n, pattern, systems, user, account, sample, detectedAt, status, rulesFired, modelScore, title, summary]) => ({
+    id: `FLG-0${n}`,
+    title,
+    pattern,
+    systems,
+    user,
+    account,
+    sample,
+    detectedAt,
+    status,
+    rulesFired,
+    modelScore,
+    summary,
+    similarCaseIds: similarFor[pattern] ?? [],
+    regulationIds: regsFor[pattern],
+  })),
+];
+
+export const flagsById = new Map(flags.map((f) => [f.id, f]));
