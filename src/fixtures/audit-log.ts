@@ -1,6 +1,6 @@
 import type { AuditLogEntry } from "./types";
 
-/* IntegrityDesk's own append-only audit log: every load, flag, decision, agent draft and signature.
+/* TrailKeep's own append-only audit log: every load, flag, decision, agent draft and signature.
  * The stored hashes below were computed by scripts/seal-audit-log.ts with the same code the browser
  * uses to verify them (src/lib/hashchain.ts). Run `pnpm seal` after editing any record.
  * This file has only type imports on purpose: the seal script runs it directly with Node. */

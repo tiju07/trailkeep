@@ -49,7 +49,7 @@ export const inspectorQa: { id: string; question: string; answer: string; citati
   {
     id: "q1",
     question: "How do you make sure audit trails are reviewed before results are approved?",
-    answer: "Audit trail review is a required step in SOP-QC-008 before second-person approval. IntegrityDesk ranks the entries that need attention so reviewers check every flag, and each decision is e-signed with a reason.",
+    answer: "Audit trail review is a required step in SOP-QC-008 before second-person approval. TrailKeep ranks the entries that need attention so reviewers check every flag, and each decision is e-signed with a reason.",
     citationIds: ["pics-9-8-review", "a11-9"],
     sopIds: ["SOP-QC-008"],
   },

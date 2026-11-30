@@ -122,7 +122,7 @@ PIC/S section numbers were taken from the headings that precede each passage in 
 
 1. **Approve or edit the storyboard** in `docs/WALKTHROUGH.md` (built already; changing it means editing scenes and re-running `pnpm measure`).
 2. **Approve the regulation excerpts** above. In particular: check the three FDA paraphrases against the guidance PDF yourself, or tell me to drop them. PIC/S marks its guide "Reproduction prohibited for commercial purposes", so I used paraphrases with one short fragment each.
-3. **Production URL.** `src/lib/site.ts` uses the placeholder `https://integritydesk.pages.dev` for canonical links, the sitemap and robots.txt.
+3. **Production URL.** `src/lib/site.ts` uses the placeholder `https://trailkeep.pages.dev` for canonical links, the sitemap and robots.txt.
 4. **Phase 7 (hosting) not started**, as instructed: no `wrangler.toml`, no deploy script, no Cloudflare login. When you want it I will add them and print the exact commands first.
 5. **Git.** Nothing was committed. There is no git repository in this folder yet.
 6. **CI** (`.github/workflows/ci.yml`) is written but has never run on GitHub.

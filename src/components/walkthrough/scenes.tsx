@@ -55,7 +55,7 @@ const crumbs: Record<string, string> = { dashboard: "Dashboard", exceptions: "Ex
 function Frame({ ctx, active, crumb, children }: { ctx: SceneContext; active: string; crumb?: string; children: ReactNode }) {
   return (
     <AppShell
-      brand="IntegrityDesk"
+      brand="TrailKeep"
       nav={NAV}
       activeId={active}
       compact={ctx.compact}

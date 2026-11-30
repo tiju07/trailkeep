@@ -11,7 +11,7 @@ export const metadata = {
     "Interactive demo of an audit-trail analytics desk for pharmaceutical quality control labs: one timeline across systems, explainable flags, e-signed decisions and an investigation agent. Simulated data.",
     "/",
   ),
-  title: { absolute: "IntegrityDesk: audit-trail review by exception for QC labs" },
+  title: { absolute: "TrailKeep: audit-trail review by exception for QC labs" },
 };
 
 const steps = [
@@ -34,7 +34,7 @@ const decisions = [
   { title: "Rules first, model second", body: "Deterministic rules carry most of the risk score so every flag can be explained in plain words. The anomaly model adds ranking, not verdicts." },
   { title: "The agent never writes", body: "The investigation agent has read access and a drafting tool. Decisions, signatures and record changes stay with people." },
   { title: "On-premises model", body: "Lab data does not leave the site. The language model is served by vLLM inside the lab's own Kubernetes cluster." },
-  { title: "Hash chain over the app's own log", body: "IntegrityDesk's actions are chained so its own history can be checked, independent of the source systems' audit trails." },
+  { title: "Hash chain over the app's own log", body: "TrailKeep's actions are chained so its own history can be checked, independent of the source systems' audit trails." },
 ];
 
 const faq = [
@@ -58,7 +58,7 @@ export default function Page() {
           </Badge>
         }
         title="Review audit trails by exception, not line by line."
-        lede="IntegrityDesk puts every lab system on one timeline, ranks what needs a human, and keeps each decision signed and tamper-evident. This demo runs on simulated data in your browser."
+        lede="TrailKeep puts every lab system on one timeline, ranks what needs a human, and keeps each decision signed and tamper-evident. This demo runs on simulated data in your browser."
         actions={
           <>
             <LinkButton href="#demo" size="lg" variant="primary">

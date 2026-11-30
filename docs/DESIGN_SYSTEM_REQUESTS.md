@@ -1,6 +1,6 @@
 # Design system requests
 
-Things the Foundry design system lacked or got wrong while building IntegrityDesk. Each one is fixed locally in this project. The vendored copy in `src/design-system/` is unchanged and byte-identical to `~/Desktop/PlayingAround/design-system/src/`; nothing upstream was edited.
+Things the Foundry design system lacked or got wrong while building TrailKeep. Each one is fixed locally in this project. The vendored copy in `src/design-system/` is unchanged and byte-identical to `~/Desktop/PlayingAround/design-system/src/`; nothing upstream was edited.
 
 ## Bugs
 

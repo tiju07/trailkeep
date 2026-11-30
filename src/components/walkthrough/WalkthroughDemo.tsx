@@ -8,5 +8,5 @@ import { useSceneData } from "./useSceneData";
 export default function WalkthroughDemo() {
   const { signed, chain } = useSceneData();
   const scenes = useMemo(() => buildScenes(signed, chain), [signed, chain]);
-  return <Walkthrough scenes={scenes} url="integritydesk.example.com/app" />;
+  return <Walkthrough scenes={scenes} url="trailkeep.example.com/app" />;
 }

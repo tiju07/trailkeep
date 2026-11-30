@@ -1,8 +1,21 @@
-# IntegrityDesk
+# TrailKeep
+
+[![Live demo: trailkeep.pages.dev](https://img.shields.io/badge/live_demo-trailkeep.pages.dev-2563eb?style=for-the-badge&logo=cloudflarepages&logoColor=white)](https://trailkeep.pages.dev)
 
 Audit-trail review by exception for pharmaceutical quality control labs. A static, frontend-only demo: an animated product walkthrough on the landing page and a read-only Explore workspace, both running on simulated data in the browser.
 
-**Live demo:** _not deployed yet_ (placeholder: `https://integritydesk.pages.dev`)
+![The TrailKeep review queue: risk-ranked audit-trail flags](docs/screenshots/queue-desktop-light.png)
+
+<sub>Screenshots show the static demo build, with simulated data.</sub>
+
+**[Live demo](https://trailkeep.pages.dev):** a static build on Cloudflare Pages.
+
+<table>
+<tr>
+<td><img src="docs/screenshots/queue-iphone-dark.png" alt="The review queue on a phone, dark theme" width="260"></td>
+<td><img src="docs/screenshots/overview-desktop-light.png" alt="The workspace overview on desktop" width="520"></td>
+</tr>
+</table>
 
 > Simulated data. Northgate Labs Unit 3, its people, instruments, batches and records are fictional. This is a demonstration of Part 11 style controls, not a validated system, and not for GxP use. Sign-ups and sign-ins are closed.
 
@@ -59,3 +72,9 @@ FastAPI ingestion into a common event model, rules and anomaly scores, PostgreSQ
 ## Credits
 
 Built by Tiju Lukose ([About me](https://tiju-lukose.pages.dev/)). Design system: Foundry. Icons: Lucide. Fonts: Geist and Geist Mono, self-hosted.
+
+## Deploy (Cloudflare Pages)
+
+Deployed at [trailkeep.pages.dev](https://trailkeep.pages.dev). The Pages project is connected to
+this repository, so every push to `main` builds and deploys. Settings: build command `pnpm build`,
+output directory `out`, variables `NODE_VERSION=24` and `PNPM_VERSION=12.14.0`.

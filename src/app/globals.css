@@ -9,3 +9,14 @@
   --info: #1a5fbd;
   --danger: #b02222;
 }
+
+/* Foundry's entrance animation starts at opacity 0 (late Largest Contentful Paint, contrast flagged mid-fade).
+ * Same name, movement only. */
+@keyframes foundry-rise {
+  from {
+    transform: translateY(14px);
+  }
+  to {
+    transform: none;
+  }
+}

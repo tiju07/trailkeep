@@ -3,7 +3,7 @@ import { MarketingPage } from "@/components/site/MarketingPage";
 import { pageMeta } from "@/lib/meta";
 import { PRODUCT } from "@/lib/site";
 
-export const metadata = pageMeta("Create an account", "Sign-ups are closed. IntegrityDesk is a read-only demo with simulated data.", "/signup/");
+export const metadata = pageMeta("Create an account", "Sign-ups are closed. TrailKeep is a read-only demo with simulated data.", "/signup/");
 
 export default function Page() {
   return (

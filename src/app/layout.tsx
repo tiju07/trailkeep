@@ -25,11 +25,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-accent="cyan" suppressHydrationWarning>
-      <head>
-        {/* Sets the saved theme before first paint so there is no flash. Hashed into the CSP by scripts/csp.mjs. */}
+      <body>
+        {/* Sets the saved theme before first paint so there is no flash. Hashed into the CSP by scripts/csp.mjs. It is
+            first in <body>, not in a hand-written <head>: that caused an intermittent React #418 on another demo. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
-      <body>{children}</body>
+        {children}
+      </body>
     </html>
   );
 }
